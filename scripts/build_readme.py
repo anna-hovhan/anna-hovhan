@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the profile README's images into assets/: the banner, the stack row and the link buttons.
+"""Draws the profile README's images into assets/: the banner, the stack tags and the link buttons.
 
 GitHub shows a README's SVGs through <img>, where no web font loads and no script runs, so every
 letter is drawn as an outline (each glyph stored once, then reused) and all motion is CSS keyframes
