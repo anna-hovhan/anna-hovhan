@@ -4,7 +4,7 @@
 
 Building AI agents, systems and plugins for teams. Based in Amsterdam.
 
-**[Agent reference architecture on Vercel](https://github.com/anna-hovhan/agent-reference-architecture)** is a support agent I built as a personal project to show, in working code, the decisions to make before an agent goes to production. Who may ask, which documents the model reads, which tools it calls, what it spends and who approves a risky action are all decided in code outside the prompt. A refund above a threshold pauses the run in Postgres until a second person approves it, and a single approval bypass, leak of personal data or restricted documents, or successful prompt injection in the evals fails the release. FastAPI and LangGraph on Vercel, with Claude models through AI Gateway.
+**[Agent reference architecture on Vercel](https://github.com/anna-hovhan/agent-reference-architecture)** is a support agent I built as a personal project to show, in working code, the decisions to make before an agent goes to production. Who may ask, which documents the model reads, which tools it calls, what it spends and who approves a risky action are all decided in code outside the prompt. A refund above a threshold pauses the run in Postgres until a second person approves it and the requester resumes it. A single approval bypass, leak of personal data or restricted documents, or successful prompt injection in the evals fails the release. FastAPI and LangGraph on Vercel, with Claude models through AI Gateway.
 
 Earlier builds, on shared context and workflows for teams:
 
