@@ -9,7 +9,7 @@ Building AI agents, systems and plugins for teams. Based in Amsterdam.
 Earlier builds are AI workflows and plugins that connect a team's tools: [Company Brain](https://github.com/anna-hovhan/company-brain) for Obsidian, local folders, Google Drive and other tools over MCP; [loopboard](https://github.com/anna-hovhan/loopboard) for Slack, Jira and Miro; and [shared-context-sync](https://github.com/anna-hovhan/shared-context-sync) for Claude Projects and Google Drive.
 
 <p>
-  <img src="assets/stack.svg" width="100%" alt="Stack: Python, TypeScript, Claude Code, Obsidian, MCP, Anthropic, OpenAI, Google, Cloudflare, Supabase." />
+  <img src="assets/stack.svg" width="100%" alt="Stack: Python, TypeScript, FastAPI, LangGraph, Next.js, React, Claude Code, MCP, Anthropic, OpenAI, Obsidian, Vercel, Neon, Postgres, Supabase, Clerk, Cloudflare, AWS, GCP, GitHub Actions." />
 </p>
 
 <p align="center">
