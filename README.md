@@ -6,7 +6,7 @@ Building AI agents, systems and plugins for teams. Based in Amsterdam.
 
 **[Agent reference architecture on Vercel](https://github.com/anna-hovhan/agent-reference-architecture)** is a support agent I built as a personal project to show what to decide before an agent goes to production. Access, tool calls, spend and approvals are enforced in code outside the prompt, and one approval bypass, data leak or prompt injection in the evals fails the release. FastAPI and LangGraph on Vercel, with Claude through AI Gateway.
 
-Earlier builds are AI workflows and plugins that connect a team's tools: [Company Brain](https://github.com/anna-hovhan/company-brain) for Obsidian, [loopboard](https://github.com/anna-hovhan/loopboard) for Slack, Jira and Miro, and [shared-context-sync](https://github.com/anna-hovhan/shared-context-sync) for Claude Projects and Google Drive.
+Earlier builds are AI workflows and plugins that connect a team's tools: [Company Brain](https://github.com/anna-hovhan/company-brain) for Obsidian, local folders and Google Drive; [loopboard](https://github.com/anna-hovhan/loopboard) for Slack, Jira and Miro; and [shared-context-sync](https://github.com/anna-hovhan/shared-context-sync) for Claude Projects and Google Drive.
 
 <p>
   <img src="assets/stack.svg" width="100%" alt="Stack: Python, TypeScript, Claude Code, Obsidian, MCP, Anthropic, OpenAI, Google, Cloudflare, Supabase." />
