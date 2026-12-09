@@ -304,25 +304,39 @@ def hero(F):
     d.save("hero.svg")
 
 
-STACK = ["Python", "TypeScript", "Claude Code", "Obsidian", "MCP", "Anthropic", "OpenAI", "Google", "Cloudflare", "Supabase"]
+STACK = [
+    "Python", "TypeScript", "FastAPI", "LangGraph", "Next.js", "React", "Claude Code", "MCP", "Anthropic", "OpenAI",
+    "Obsidian", "Vercel", "Neon", "Postgres", "Supabase", "Clerk", "Cloudflare", "AWS", "GCP", "GitHub Actions",
+]
 LINKS = [("link-website.svg", "annahovhannisyan.com"), ("link-linkedin.svg", "linkedin.com/in/anna-hovhannisyan"), ("link-email.svg", "hello@annahovhannisyan.com")]
 
 
 def stack(F):
-    """The stack as one row of mono tags joined by dots, the way the site lists a post's topics."""
-    W, H, x = 900, 92, 40
+    """The stack as mono tags joined by dots, the way the site lists a post's topics, wrapped onto as many rows as it needs."""
+    W, x, size, lead = 900, 40, 13, 24
+    sep = " \u00b7 "
+    rows, row = [], []
+    for item in STACK:
+        trial = sep.join(row + [item])
+        if row and F["mono5"].width(trial, size) > W - 2 * x:
+            rows.append(row)
+            row = []
+        row.append(item)
+    rows.append(row)
+    H = 92 + lead * (len(rows) - 1)
     d = Doc(W, H, "Stack: " + ", ".join(STACK) + ".")
     d.defs.append('<clipPath id="card"><rect width="%d" height="%d" rx="16"/></clipPath>' % (W, H))
     d.defs.append('<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="%s" fill-opacity=".09"/></pattern>' % VIOLET_500)
     d.add('<g clip-path="url(#card)"><rect width="%d" height="%d" fill="%s"/><rect width="%d" height="%d" fill="url(#dots)"/></g>' % (W, H, BG, W, H))
     d.add('<rect x=".5" y=".5" width="%d" height="%d" rx="15.5" fill="none" stroke="%s"/>' % (W - 1, H - 1, BORDER))
     d.text("STACK", F["mono5"], 12, x, 37, SUBTLE, 0.1)
-    size, cx = 13, x
-    for i, item in enumerate(STACK):
-        if i:
-            cx += d.text(" \u00b7 ", F["mono5"], size, cx, 64, VIOLET_700)
-        cx += d.text(item, F["mono5"], size, cx, 64, LILAC_400)
-    assert cx <= W - x, "the stack row is %d wide and must end by %d" % (cx, W - x)
+    for r, items in enumerate(rows):
+        cx, y = x, 64 + lead * r
+        for i, item in enumerate(items):
+            if i:
+                cx += d.text(sep, F["mono5"], size, cx, y, VIOLET_700)
+            cx += d.text(item, F["mono5"], size, cx, y, LILAC_400)
+        assert cx <= W - x, "stack row %d is %d wide and must end by %d" % (r, cx, W - x)
     d.save("stack.svg")
 
 
