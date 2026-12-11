@@ -305,25 +305,28 @@ def hero(F):
 
 
 STACK = [
-    "Python", "TypeScript", "Claude Code", "Codex", "Cursor", "Hermes", "LangGraph", "LangSmith", "OpenTelemetry", "Next.js", "MCP",
-    "Obsidian", "Vercel", "Postgres", "Supabase", "Cloudflare", "AWS", "GCP",
+    "Claude Code", "Agent SDK", "Cursor", "Codex", "Hermes Agent", "CrewAI", "APIs", "MCP", "Python", "TypeScript", "Next.js",
+    "LangGraph", "LangSmith", "OpenTelemetry", "Postgres", "Supabase", "Cloudflare", "Vercel", "AWS", "GCP", "Obsidian", "Notion",
 ]
 LINKS = [("link-website.svg", "annahovhannisyan.com"), ("link-linkedin.svg", "linkedin.com/in/anna-hovhannisyan"), ("link-email.svg", "hello@annahovhannisyan.com")]
 
 
 def stack(F):
-    """The stack as mono tags joined by dots, the way the site lists a post's topics, wrapped onto as many rows as it needs."""
-    W, x, size, lead = 900, 40, 13, 24
-    sep = " \u00b7 "
-    rows, row = [], []
-    for item in STACK:
-        trial = sep.join(row + [item])
-        if row and F["mono5"].width(trial, size) > W - 2 * x:
+    """The stack as pill tags, the way GitHub shows a repo's topics, wrapped onto as many rows as it needs."""
+    W, x, size = 900, 40, 13
+    pad, ph, gap, lead = 14, 28, 8, 36
+    widths = [round(F["sans6"].width(item, size) + 2 * pad) for item in STACK]
+    rows, row, used = [], [], 0
+    for item, w in zip(STACK, widths):
+        need = w if not row else used + gap + w
+        if row and need > W - 2 * x:
             rows.append(row)
-            row = []
-        row.append(item)
+            row, need = [], w
+        row.append((item, w))
+        used = need
     rows.append(row)
-    H = 92 + lead * (len(rows) - 1)
+    top = 56
+    H = top + lead * (len(rows) - 1) + ph + 32
     d = Doc(W, H, "Stack: " + ", ".join(STACK) + ".")
     d.defs.append('<clipPath id="card"><rect width="%d" height="%d" rx="16"/></clipPath>' % (W, H))
     d.defs.append('<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="%s" fill-opacity=".09"/></pattern>' % VIOLET_500)
@@ -331,12 +334,13 @@ def stack(F):
     d.add('<rect x=".5" y=".5" width="%d" height="%d" rx="15.5" fill="none" stroke="%s"/>' % (W - 1, H - 1, BORDER))
     d.text("STACK", F["mono5"], 12, x, 37, SUBTLE, 0.1)
     for r, items in enumerate(rows):
-        cx, y = x, 64 + lead * r
-        for i, item in enumerate(items):
-            if i:
-                cx += d.text(sep, F["mono5"], size, cx, y, VIOLET_700)
-            cx += d.text(item, F["mono5"], size, cx, y, LILAC_400)
-        assert cx <= W - x, "stack row %d is %d wide and must end by %d" % (r, cx, W - x)
+        cx, y = x, top + lead * r
+        for item, w in items:
+            # A fully rounded pill: a soft violet fill, the label in lilac, no outline.
+            d.add('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" fill-opacity=".16"/>' % (f(cx), f(y), w, ph, ph / 2, VIOLET_500))
+            d.text(item, F["sans6"], size, cx + w / 2, y + ph / 2 + 4.6, LILAC_300, anchor="middle")
+            cx += w + gap
+        assert cx - gap <= W - x, "stack row %d is %d wide and must end by %d" % (r, cx - gap, W - x)
     d.save("stack.svg")
 
 
