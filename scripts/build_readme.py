@@ -306,7 +306,7 @@ def hero(F):
 
 STACK = [
     "Claude Code", "Agent SDK", "Cursor", "Codex", "Hermes Agent", "CrewAI", "Perplexity", "APIs", "MCP", "Python", "TypeScript", "Next.js",
-    "LangGraph", "LangSmith", "OpenTelemetry", "Postgres", "Supabase", "Cloudflare", "Vercel", "AWS", "GCP", "Obsidian", "Notion (MCP, Workers, Developer Platform)",
+    "LangGraph", "LangSmith", "OpenTelemetry", "Postgres", "Supabase", "Cloudflare", "Vercel", "AWS", "GCP", "Obsidian", "Notion (Developer Tools, Workers, Developer Platform)",
     "Miro (API, SDK, MCP, Developer Platform)",
 ]
 LINKS = [("link-website.svg", "annahovhannisyan.com"), ("link-linkedin.svg", "linkedin.com/in/anna-hovhannisyan"), ("link-email.svg", "hello@annahovhannisyan.com")]
