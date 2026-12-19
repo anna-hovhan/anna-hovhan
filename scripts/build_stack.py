@@ -39,7 +39,7 @@ STACK = [
     ("Cursor", "", "cursor", "lobe", INK),
     ("Codex", "", "codex", "lobe", INK),
     ("Hermes Agent", "", "nousresearch", "lobe", INK),
-    ("CrewAI", "", "crewai-color", "lobe", None),
+    ("CrewAI", "", "crewai", "lobe", "#ff5a50"),
     ("Perplexity", "", "perplexity-color", "lobe", None),
     ("APIs", "", "api", "tabler", INK),
     ("MCP", "", "mcp", "lobe", INK),
@@ -69,7 +69,11 @@ def slug(label):
 def clean(svg):
     """Drops anything a logo file should not carry into a README image."""
     svg = re.sub(r"<\?xml[^>]*>|<!--.*?-->|<title>.*?</title>", "", svg, flags=re.S)
-    assert not re.search(r"<script|<foreignObject|\son\w+=|javascript:|href=\"http", svg, re.I), "unexpected content"
+    assert not re.search(r"<script|<foreignObject|<image|\son\w+\s*=|javascript:", svg, re.I), "unexpected content"
+    # Only references inside the file itself (#id) are allowed: no link, href or url() leaves it.
+    for ref in re.findall(r"href\s*=\s*[\"']?\s*([^\"'\s>]*)|url\(\s*[\"']?\s*([^\"')\s]*)", svg, re.I):
+        target = ref[0] or ref[1]
+        assert target.startswith("#"), "outside reference: %s" % target
     return svg.strip()
 
 
