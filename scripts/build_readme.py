@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the profile README's images into assets/: the banner and the link buttons.
-The stack table and its logo tiles are drawn by scripts/build_stack.py.
+"""Draws the profile README's images into assets/: the banner, the stack and the link buttons.
+The stack's logo tiles come from scripts/stack_logos.py, which keeps the tool list.
 
 GitHub shows a README's SVGs through <img>, where no web font loads and no script runs, so every
 letter is drawn as an outline (each glyph stored once, then reused) and all motion is CSS keyframes
@@ -15,12 +15,15 @@ import io
 import math
 import os
 import urllib.parse
+import re
 import urllib.request
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
+
+import stack_logos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "assets")
@@ -308,6 +311,56 @@ def hero(F):
 LINKS = [("link-website.svg", "annahovhannisyan.com"), ("link-linkedin.svg", "linkedin.com/in/anna-hovhannisyan"), ("link-email.svg", "hello@annahovhannisyan.com")]
 
 
+def wrap(text, font, size, width):
+    """A comma list onto as few lines as fit `width`, breaking only after a comma."""
+    lines, line = [], ""
+    for word in [g + "," for g in text.split(", ")[:-1]] + text.split(", ")[-1:]:
+        trial = (line + " " + word).strip()
+        if line and font.width(trial, size) > width:
+            lines.append(line)
+            trial = word
+        line = trial
+    return lines + [line] if line else lines
+
+
+def stack(F):
+    """The stack as a grid of logo tiles across the card's full width, each with its name below."""
+    W, x, cols, T = 900, 40, 7, 56
+    colw = (W - 2 * x) / cols
+    tiles = stack_logos.tiles()
+    rows = [tiles[i:i + cols] for i in range(0, len(tiles), cols)]
+    details = {label: wrap(detail, F["mono5"], 10, colw - 8) if detail else [] for label, detail, _ in tiles}
+    heights = [T + 20 + 14 * max(len(details[label]) for label, _, _ in row) for row in rows]
+    top, gap = 60, 26
+    H = top + sum(heights) + gap * (len(rows) - 1) + 30
+    names = ", ".join(label + (" (%s)" % detail if detail else "") for label, detail, _ in tiles)
+    d = Doc(W, H, "Stack: %s." % names)
+    d.defs.append('<clipPath id="card"><rect width="%d" height="%d" rx="16"/></clipPath>' % (W, H))
+    d.defs.append('<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="%s" fill-opacity=".09"/></pattern>' % VIOLET_500)
+    d.add('<g clip-path="url(#card)"><rect width="%d" height="%d" fill="%s"/><rect width="%d" height="%d" fill="url(#dots)"/></g>' % (W, H, BG, W, H))
+    d.add('<rect x=".5" y=".5" width="%d" height="%d" rx="15.5" fill="none" stroke="%s"/>' % (W - 1, H - 1, BORDER))
+    d.text("STACK", F["mono5"], 12, x, 37, SUBTLE, 0.1)
+    y, n = top, 0
+    for row, h in zip(rows, heights):
+        # A short last row sits in the middle, under the full rows.
+        left = x + (cols - len(row)) * colw / 2
+        for i, (label, detail, svg) in enumerate(row):
+            cx = left + colw * (i + 0.5)
+            n += 1
+            # Each tile keeps its own ids, prefixed so tiles in one file never share one.
+            svg = re.sub(r"<title>.*?</title>", "", svg)
+            svg = re.sub(r'id="([^"]+)"', r'id="t%d-\1"' % n, svg)
+            svg = re.sub(r"url\(#([^)]+)\)", r"url(#t%d-\1)" % n, svg)
+            svg = re.sub(r'href="#([^"]+)"', r'href="#t%d-\1"' % n, svg)
+            d.add('<svg x="%s" y="%s" width="%d" height="%d" viewBox="0 0 256 256">%s</svg>' % (f(cx - T / 2), f(y), T, T, svg))
+            w = d.text(label, F["sans6"], 12, cx, y + T + 20, TEXT_NODE, anchor="middle")
+            assert w <= colw - 4, "%s is %d wide, the column %d" % (label, w, colw)
+            for j, line in enumerate(details[label]):
+                d.text(line, F["mono5"], 10, cx, y + T + 20 + 14 * (j + 1), SUBTLE, anchor="middle")
+        y += h + gap
+    d.save("stack.svg")
+
+
 def links(F):
     """One CodeNode per link, each its own image so each can carry its own link in the README."""
     for name, label in LINKS:
@@ -325,4 +378,5 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     F = fonts()
     hero(F)
+    stack(F)
     links(F)
