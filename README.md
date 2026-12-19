@@ -9,7 +9,7 @@ Building AI agents, systems and plugins for teams. Based in Amsterdam.
 Earlier builds are AI workflows and plugins that connect a team's tools: [Company Brain](https://github.com/anna-hovhan/company-brain) for Obsidian, local folders, Google Drive and other tools over MCP; [loopboard](https://github.com/anna-hovhan/loopboard) for Slack, Jira and Miro; and [shared-context-sync](https://github.com/anna-hovhan/shared-context-sync) for Claude Projects and Google Drive.
 
 <p>
-  <img src="assets/stack.svg" width="100%" alt="Stack: Claude Code, Agent SDK, Cursor, Codex, Hermes Agent, CrewAI, Perplexity, APIs, MCP, Python, TypeScript, Next.js, LangGraph, LangSmith, OpenTelemetry, Postgres, Supabase, Cloudflare, Vercel, AWS, GCP, Obsidian, Notion (Developer Tools, Workers, Developer Platform), Miro (API, SDK, MCP, Developer Platform)." />
+  <img src="assets/stack.svg" width="100%" alt="Stack: Claude Code, Agent SDK, Cursor, Codex, Hermes Agent, CrewAI, Perplexity, APIs, MCP, Python, TypeScript, Next.js, LangGraph, LangSmith, OpenTelemetry, Postgres, Supabase, Cloudflare, Vercel, GitHub Actions, AWS, GCP, Notion (Developer Tools, Workers, Developer Platform), Obsidian, Miro (API, SDK, MCP, Developer Platform)." />
 </p>
 
 <p align="center">
@@ -18,4 +18,4 @@ Earlier builds are AI workflows and plugins that connect a team's tools: [Compan
   <a href="mailto:hello@annahovhannisyan.com"><img src="assets/link-email.svg" height="34" alt="Email: hello@annahovhannisyan.com" /></a>
 </p>
 
-<!-- The images are drawn by scripts/build_readme.py, in the style of the design system behind annahovhannisyan.com. Edit the words there and run it again. -->
+<!-- The images are drawn by scripts/build_readme.py, in the style of the design system behind annahovhannisyan.com; the stack's tools and logos are listed in scripts/stack_logos.py. Edit the words there and run build_readme.py again. -->

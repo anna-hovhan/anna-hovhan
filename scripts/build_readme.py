@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the profile README's images into assets/: the banner, the stack tags and the link buttons.
+"""Draws the profile README's images into assets/: the banner, the stack and the link buttons.
+The stack's logo tiles come from scripts/stack_logos.py, which keeps the tool list.
 
 GitHub shows a README's SVGs through <img>, where no web font loads and no script runs, so every
 letter is drawn as an outline (each glyph stored once, then reused) and all motion is CSS keyframes
@@ -14,12 +15,15 @@ import io
 import math
 import os
 import urllib.parse
+import re
 import urllib.request
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
+
+import stack_logos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "assets")
@@ -304,44 +308,56 @@ def hero(F):
     d.save("hero.svg")
 
 
-STACK = [
-    "Claude Code", "Agent SDK", "Cursor", "Codex", "Hermes Agent", "CrewAI", "Perplexity", "APIs", "MCP", "Python", "TypeScript", "Next.js",
-    "LangGraph", "LangSmith", "OpenTelemetry", "Postgres", "Supabase", "Cloudflare", "Vercel", "AWS", "GCP", "Obsidian", "Notion (Developer Tools, Workers, Developer Platform)",
-    "Miro (API, SDK, MCP, Developer Platform)",
-]
 LINKS = [("link-website.svg", "annahovhannisyan.com"), ("link-linkedin.svg", "linkedin.com/in/anna-hovhannisyan"), ("link-email.svg", "hello@annahovhannisyan.com")]
 
 
+def wrap(text, font, size, width):
+    """A comma list onto as few lines as fit `width`, breaking only after a comma."""
+    lines, line = [], ""
+    for word in [g + "," for g in text.split(", ")[:-1]] + text.split(", ")[-1:]:
+        trial = (line + " " + word).strip()
+        if line and font.width(trial, size) > width:
+            lines.append(line)
+            trial = word
+        line = trial
+    return lines + [line] if line else lines
+
+
 def stack(F):
-    """The stack as pill tags, the way GitHub shows a repo's topics, wrapped onto as many rows as it needs."""
-    W, x, size = 900, 40, 13
-    pad, ph, gap, lead = 14, 28, 8, 36
-    widths = [round(F["sans6"].width(item, size) + 2 * pad) for item in STACK]
-    rows, row, used = [], [], 0
-    for item, w in zip(STACK, widths):
-        need = w if not row else used + gap + w
-        if row and need > W - 2 * x:
-            rows.append(row)
-            row, need = [], w
-        row.append((item, w))
-        used = need
-    rows.append(row)
-    top = 56
-    H = top + lead * (len(rows) - 1) + ph + 32
-    d = Doc(W, H, "Stack: " + ", ".join(STACK) + ".")
+    """The stack as a grid of logo tiles across the card's full width, each with its name below."""
+    W, x, cols, T = 900, 40, 9, 40
+    colw = (W - 2 * x) / cols
+    tiles = stack_logos.tiles()
+    rows = [tiles[i:i + cols] for i in range(0, len(tiles), cols)]
+    details = {label: wrap(detail, F["mono5"], 9, colw - 4) if detail else [] for label, detail, _ in tiles}
+    heights = [T + 17 + 12 * max(len(details[label]) for label, _, _ in row) for row in rows]
+    top, gap = 58, 18
+    H = top + sum(heights) + gap * (len(rows) - 1) + 24
+    names = ", ".join(label + (" (%s)" % detail if detail else "") for label, detail, _ in tiles)
+    d = Doc(W, H, "Stack: %s." % names)
     d.defs.append('<clipPath id="card"><rect width="%d" height="%d" rx="16"/></clipPath>' % (W, H))
     d.defs.append('<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="%s" fill-opacity=".09"/></pattern>' % VIOLET_500)
     d.add('<g clip-path="url(#card)"><rect width="%d" height="%d" fill="%s"/><rect width="%d" height="%d" fill="url(#dots)"/></g>' % (W, H, BG, W, H))
     d.add('<rect x=".5" y=".5" width="%d" height="%d" rx="15.5" fill="none" stroke="%s"/>' % (W - 1, H - 1, BORDER))
     d.text("STACK", F["mono5"], 12, x, 37, SUBTLE, 0.1)
-    for r, items in enumerate(rows):
-        cx, y = x, top + lead * r
-        for item, w in items:
-            # A fully rounded pill: a soft violet fill, the label in lilac, no outline.
-            d.add('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" fill-opacity=".16"/>' % (f(cx), f(y), w, ph, ph / 2, VIOLET_500))
-            d.text(item, F["sans6"], size, cx + w / 2, y + ph / 2 + 4.6, LILAC_300, anchor="middle")
-            cx += w + gap
-        assert cx - gap <= W - x, "stack row %d is %d wide and must end by %d" % (r, cx - gap, W - x)
+    y, n = top, 0
+    for row, h in zip(rows, heights):
+        # A short last row sits in the middle, under the full rows.
+        left = x + (cols - len(row)) * colw / 2
+        for i, (label, detail, svg) in enumerate(row):
+            cx = left + colw * (i + 0.5)
+            n += 1
+            # Each tile keeps its own ids, prefixed so tiles in one file never share one.
+            svg = re.sub(r"<title>.*?</title>", "", svg)
+            svg = re.sub(r'id="([^"]+)"', r'id="t%d-\1"' % n, svg)
+            svg = re.sub(r"url\(#([^)]+)\)", r"url(#t%d-\1)" % n, svg)
+            svg = re.sub(r'href="#([^"]+)"', r'href="#t%d-\1"' % n, svg)
+            d.add('<svg x="%s" y="%s" width="%d" height="%d" viewBox="0 0 256 256">%s</svg>' % (f(cx - T / 2), f(y), T, T, svg))
+            w = d.text(label, F["sans6"], 11, cx, y + T + 17, TEXT_NODE, anchor="middle")
+            assert w <= colw - 4, "%s is %d wide, the column %d" % (label, w, colw)
+            for j, line in enumerate(details[label]):
+                d.text(line, F["mono5"], 9, cx, y + T + 17 + 12 * (j + 1), SUBTLE, anchor="middle")
+        y += h + gap
     d.save("stack.svg")
 
 
