@@ -325,14 +325,14 @@ def wrap(text, font, size, width):
 
 def stack(F):
     """The stack as a grid of logo tiles across the card's full width, each with its name below."""
-    W, x, cols, T = 900, 40, 7, 56
+    W, x, cols, T = 900, 40, 9, 40
     colw = (W - 2 * x) / cols
     tiles = stack_logos.tiles()
     rows = [tiles[i:i + cols] for i in range(0, len(tiles), cols)]
-    details = {label: wrap(detail, F["mono5"], 10, colw - 8) if detail else [] for label, detail, _ in tiles}
-    heights = [T + 20 + 14 * max(len(details[label]) for label, _, _ in row) for row in rows]
-    top, gap = 60, 26
-    H = top + sum(heights) + gap * (len(rows) - 1) + 30
+    details = {label: wrap(detail, F["mono5"], 9, colw - 4) if detail else [] for label, detail, _ in tiles}
+    heights = [T + 17 + 12 * max(len(details[label]) for label, _, _ in row) for row in rows]
+    top, gap = 58, 18
+    H = top + sum(heights) + gap * (len(rows) - 1) + 24
     names = ", ".join(label + (" (%s)" % detail if detail else "") for label, detail, _ in tiles)
     d = Doc(W, H, "Stack: %s." % names)
     d.defs.append('<clipPath id="card"><rect width="%d" height="%d" rx="16"/></clipPath>' % (W, H))
@@ -353,10 +353,10 @@ def stack(F):
             svg = re.sub(r"url\(#([^)]+)\)", r"url(#t%d-\1)" % n, svg)
             svg = re.sub(r'href="#([^"]+)"', r'href="#t%d-\1"' % n, svg)
             d.add('<svg x="%s" y="%s" width="%d" height="%d" viewBox="0 0 256 256">%s</svg>' % (f(cx - T / 2), f(y), T, T, svg))
-            w = d.text(label, F["sans6"], 12, cx, y + T + 20, TEXT_NODE, anchor="middle")
+            w = d.text(label, F["sans6"], 11, cx, y + T + 17, TEXT_NODE, anchor="middle")
             assert w <= colw - 4, "%s is %d wide, the column %d" % (label, w, colw)
             for j, line in enumerate(details[label]):
-                d.text(line, F["mono5"], 10, cx, y + T + 20 + 14 * (j + 1), SUBTLE, anchor="middle")
+                d.text(line, F["mono5"], 9, cx, y + T + 17 + 12 * (j + 1), SUBTLE, anchor="middle")
         y += h + gap
     d.save("stack.svg")
 

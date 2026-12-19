@@ -49,8 +49,8 @@ STACK = [
     ("GitHub Actions", "", "githubactions", "skillicons", None),
     ("AWS", "", "aws", "skillicons", None),
     ("GCP", "", "gcp", "skillicons", None),
-    ("Obsidian", "", "obsidian", "skillicons", None),
     ("Notion", "Developer Tools, Workers, Developer Platform", "notion", "skillicons", None),
+    ("Obsidian", "", "obsidian", "skillicons", None),
     ("Miro", "API, SDK, MCP, Developer Platform", "miro", "simpleicons", "#ffd02f"),
 ]
 
